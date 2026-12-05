@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: blind-box-meal
+  datasource:
+    # 数据库连接通过环境变量注入；未设置时使用本地默认值
+    # 注意：下方默认值（root / 空口令 / localhost 库）仅本地演示，上线前必须修改
+    # 完整配置模板见 application-example.yml
+    url: "${DB_URL:jdbc:mysql://localhost:3306/blind_box_meal?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}"
+    username: "${DB_USERNAME:root}"
+    password: "${DB_PASSWORD:}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+upload:
+  # 图片上传目录，启动后会映射为 /uploads/**
+  # Windows 本地开发可用相对路径：uploads/
+  # Linux 服务器部署建议改为绝对路径，如 /opt/blind-box/uploads/，并确保目录存在且有写权限
+  dir: uploads/

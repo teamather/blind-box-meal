@@ -1,0 +1,3 @@
+# 构建上下文只留 jar，其它一律不进 daemon（.tmp2 有 190MB，node_modules 有 221MB）
+*
+!server/target/blind-box-meal-*.jar

@@ -1,0 +1,76 @@
+#!/bin/sh
+# -----------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# Apache Maven Wrapper startup batch script, version 3.2.0
+# -----------------------------------------------------------------------------
+
+set -euf
+[ "${MVNW_VERBOSE-}" != true ] || set -x
+
+# OS specific support.
+native_path() { printf %s\\n "$1"; }
+case "$(uname)" in
+  CYGWIN* | MINGW*)
+    [ -z "${JAVA_HOME-}" ] || JAVA_HOME="$(cygpath --unix "$JAVA_HOME")"
+    native_path() { cygpath --path --windows "$1"; }
+    ;;
+esac
+
+# Find java executable
+if [ -n "${JAVA_HOME-}" ] ; then
+  if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
+    JAVACMD="$JAVA_HOME/jre/sh/java"
+  else
+    JAVACMD="$JAVA_HOME/bin/java"
+  fi
+  if [ ! -x "$JAVACMD" ] ; then
+    echo "The JAVA_HOME environment variable is not defined correctly, so mvnw cannot run." >&2
+    echo "JAVA_HOME is set to \"$JAVA_HOME\", but \"$JAVACMD\" does not exist." >&2
+    exit 1
+  fi
+else
+  JAVACMD="$(command -v java)" || { echo "Java not found. Please set JAVA_HOME or install Java." >&2; exit 1; }
+fi
+
+# Find project base dir
+if [ -z "${MAVEN_PROJECTBASEDIR:-}" ] ; then
+  exec_dir="$PWD"
+  wdir="$exec_dir"
+  while [ "$wdir" != '/' ] ; do
+    if [ -f "$wdir/.mvn/wrapper/maven-wrapper.jar" ] ; then
+      MAVEN_PROJECTBASEDIR="$wdir"
+      break
+    fi
+    wdir="$(cd "$wdir/.."; pwd)"
+  done
+  [ -n "$MAVEN_PROJECTBASEDIR" ] || MAVEN_PROJECTBASEDIR="$exec_dir"
+fi
+
+WRAPPER_JAR="$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.jar"
+if [ ! -f "$WRAPPER_JAR" ] ; then
+  echo "Wrapper jar not found: $WRAPPER_JAR" >&2
+  exit 1
+fi
+
+exec "$JAVACMD" ${JVM_CONFIG_MAVEN_PROPS:-} ${MAVEN_OPTS:-} ${MAVEN_DEBUG_OPTS:-} \
+  -classpath "$WRAPPER_JAR" \
+  "-Dmaven.multiModuleProjectDirectory=$MAVEN_PROJECTBASEDIR" \
+  org.apache.maven.wrapper.MavenWrapperMain "$@"

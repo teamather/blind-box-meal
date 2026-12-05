@@ -1,0 +1,63 @@
+# Backend
+server/target/
+# 上传图片仅保留在本地，不入库
+server/uploads/
+
+.mysql/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+
+# 过程产物：测试日志、截图、扒图缓存、临时脚本
+.tmp2/
+.tmp3/
+.skills-tmp/
+__pycache__/
+*.pyc
+*.log
+
+# 学术与个人材料（不入库）
+2023122246898_*.docx
+2023122246898_*.pdf
+*中期报告*
+*开题报告*
+*作业三*
+第*组_*.docx
+*答辩*
+答辩PPT/
+*ER图*
+*ER-图*
+
+# 备份与打包产物
+*_backups/
+*_package/
+*.zip
+*.jar
+!server/.mvn/wrapper/maven-wrapper.jar
+
+# 容器口令与初始化副本（install.sh 生成，绝不入库）
+deploy/linux/.env
+deploy/linux/db-init/
+deploy/linux/logs/
+deploy/cloud/logs/
+.previous/
+images.tar
+
+# IDE 与日志
+.idea/
+*.iml
+.vscode/
+logs/
+.trae/
+
+# 仅本地保留、不入库的文档
+*交接文档.md
+*设计文档.md
+deploy/cloud/*.md
+mockup.html
+
+# OS
+.DS_Store
+Thumbs.db
