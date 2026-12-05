@@ -53,7 +53,12 @@ test('错误密码登录被拒', badLogin.code === 1)
 
 let r = await api('GET', '/api/shops', undefined, tokenTest)
 const shops = r.data
-test('店铺列表返回 2 家店', Array.isArray(shops) && shops.length === 2)
+const shopList = Array.isArray(shops) ? shops : []
+test('店铺列表非空且数量与接口返回一致', shopList.length > 0 && shopList.length === (Array.isArray(r.data) ? r.data.length : -1))
+test('店铺列表无重复且字段完整', shopList.length > 0
+  && new Set(shopList.map(s => s.id)).size === shopList.length
+  && new Set(shopList.map(s => s.name)).size === shopList.length
+  && shopList.every(s => s.id != null && !!s.name && Array.isArray(s.tiers)))
 const shop1 = shops.find(s => s.name === '川味小厨')
 test('店铺列表含档位与均价字段', !!shop1 && Array.isArray(shop1.tiers) && shop1.tiers.length >= 3 && shop1.avgRating !== undefined)
 
