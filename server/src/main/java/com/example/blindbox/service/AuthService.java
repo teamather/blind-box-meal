@@ -33,28 +33,27 @@ public class AuthService {
         if (loginAttemptLimiter.isBlocked(registerKey)) {
             throw new RuntimeException("注册过于频繁，请 1 分钟后再试");
         }
-        loginAttemptLimiter.recordFailure(registerKey);
         if (req.getUsername() == null || req.getUsername().isBlank()) {
-            throw new RuntimeException("用户名不能为空");
+            throw fail(registerKey, "用户名不能为空");
         }
         if (req.getPassword() == null || req.getPassword().isBlank()) {
-            throw new RuntimeException("密码不能为空");
+            throw fail(registerKey, "密码不能为空");
         }
         String username = req.getUsername().trim();
         if (username.length() > 50) {
-            throw new RuntimeException("用户名不能超过 50 个字符");
+            throw fail(registerKey, "用户名不能超过 50 个字符");
         }
         if (req.getPassword().length() > 100) {
-            throw new RuntimeException("密码不能超过 100 个字符");
+            throw fail(registerKey, "密码不能超过 100 个字符");
         }
         String nickname = req.getNickname() == null ? "" : req.getNickname().trim();
         if (nickname.length() > 50) {
-            throw new RuntimeException("昵称不能超过 50 个字符");
+            throw fail(registerKey, "昵称不能超过 50 个字符");
         }
         // 查重前先 trim，避免「test 」绕过唯一性校验后与「test」冲突
         Long count = userMapper.selectCount(new QueryWrapper<User>().eq("username", username));
         if (count > 0) {
-            throw new RuntimeException("用户名已存在");
+            throw fail(registerKey, "用户名已存在");
         }
         User user = new User();
         user.setUsername(username);
@@ -64,7 +63,13 @@ public class AuthService {
         user.setRole("customer");
         user.setStatus(1);
         userMapper.insert(user);
+        loginAttemptLimiter.reset(registerKey);
         return user;
+    }
+
+    private RuntimeException fail(String key, String message) {
+        loginAttemptLimiter.recordFailure(key);
+        return new RuntimeException(message);
     }
 
     @Transactional

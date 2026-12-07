@@ -29,3 +29,8 @@ upload:
   # Windows 本地开发可用相对路径：uploads/
   # Linux 服务器部署建议改为绝对路径，如 /opt/blind-box/uploads/，并确保目录存在且有写权限
   dir: uploads/
+
+app:
+  # 可信反向代理地址（逗号分隔），命中时才采用 X-Forwarded-For 的首个 IP
+  # 例：TRUSTED_PROXIES=127.0.0.1,172.18.0.1
+  trusted-proxies: "${TRUSTED_PROXIES:}"

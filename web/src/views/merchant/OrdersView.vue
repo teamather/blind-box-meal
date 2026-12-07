@@ -105,10 +105,15 @@
               </p>
               <p><strong>出餐明细：</strong></p>
               <div class="expand-dishes">
-                <div v-for="dish in row.dishes" :key="dish.id" class="expand-dish">
-                  <div class="expand-dish-img bb-img-placeholder">[图片]</div>
-                  <span>{{ dish.name }}</span>
-                  <span class="bb-price">¥{{ dish.price }}</span>
+                <template v-if="row.dishes && row.dishes.length">
+                  <div v-for="dish in row.dishes" :key="dish.id" class="expand-dish">
+                    <div class="expand-dish-img bb-img-placeholder">[图片]</div>
+                    <span>{{ dish.name }}</span>
+                    <span class="bb-price">¥{{ dish.price }}</span>
+                  </div>
+                </template>
+                <div v-else class="expand-dish">
+                  <span>盲盒未开启，共 {{ row.tierDishCount || 0 }} 道菜（菜品保密）</span>
                 </div>
               </div>
             </div>

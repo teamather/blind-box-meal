@@ -574,8 +574,15 @@ public class MerchantService {
 
             BoxTier tier = boxTierMapper.selectById(order.getTierId());
             map.put("tier", tier == null ? "" : tier.getTitle());
-
-            map.put("dishes", objectMapper.readValue(order.getDishes() == null ? "[]" : order.getDishes(), new TypeReference<List<Map<String, Object>>>() {}));
+            int dishCount = order.getTierDishCount() != null
+                    ? order.getTierDishCount()
+                    : (tier == null ? 1 : tier.getDishCount());
+            map.put("tierDishCount", dishCount);
+            // 盲盒保密：仅 revealed/done 返回具体菜品，备餐及之前只给道数
+            boolean opened = OrderService.REVEALED.equals(order.getStatus()) || OrderService.DONE.equals(order.getStatus());
+            map.put("dishes", opened
+                    ? objectMapper.readValue(order.getDishes() == null ? "[]" : order.getDishes(), new TypeReference<List<Map<String, Object>>>() {})
+                    : Collections.emptyList());
             result.add(map);
         }
         return result;
@@ -610,7 +617,7 @@ public class MerchantService {
             throw new RuntimeException("订单状态不允许核销");
         }
 
-        order.setStatus("done");
+        order.setStatus(OrderService.DONE);
         order.setDoneAt(LocalDateTime.now());
         ordersMapper.updateById(order);
 
@@ -673,12 +680,13 @@ public class MerchantService {
             tierStats.add(m);
         }
 
-        // 风控与接单统计：今日商家主动取消（拒单/备餐中直接取消）
+        // 风控与接单统计：今日创建、且被商家主动取消的订单（与接单率分子同一口径）
         Long merchantCancelToday = ordersMapper.selectCount(new QueryWrapper<Orders>()
                 .eq("shop_id", shopId)
                 .eq("status", OrderService.CANCELLED)
                 .eq("cancel_side", "merchant")
-                .ge("cancelled_at", startOfDay));
+                .ge("created_at", startOfDay)
+                .lt("created_at", endOfDay));
         // 接单率（今日）：进入备餐及之后 = 已接单；拒单/主动取消 = 商家侧取消
         Long acceptedToday = ordersMapper.selectCount(new QueryWrapper<Orders>()
                 .eq("shop_id", shopId)
